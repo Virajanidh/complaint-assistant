@@ -1,6 +1,5 @@
 # Complaint assistant: shared code
 
-Adapted around the data from rav94/sagemaker-ai-signal-to-action-workshop (MIT licence). Written with AI help (Claude).
 
 AWS deployment: see SETUP.md.
 
