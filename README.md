@@ -48,3 +48,13 @@ Never commit keys. Send synthetic data only.
 - Masking is pattern-based and does not catch names or addresses.
 - If Gemini is unavailable, the classifier result is still returned and the summary is marked unavailable.
 - Gemini output is validated before it is returned to the user.
+
+## Evidence
+
+- **Model gate failure:** `python src/gate.py --shuffle-labels` produced macro-F1 0.156 and the gate rejected the model.
+- **Approval blocking:** deployment of an unapproved SageMaker model version was rejected by the deployment workflow.
+- **Authenticated inference:** unauthenticated requests returned HTTP 403, while authenticated requests returned HTTP 200.
+- **PII masking:** CloudWatch logs show sensitive email data replaced with `[EMAIL]`.
+- **Foundation model failure:** simulated Gemini outage returned the classifier result while marking the summary as unavailable.
+- **Rollback:** a newer deployed model was replaced by the previous approved model version; the health endpoint confirmed the restored version.
+- **Safety tests:** `python3 tests/test_assistant.py` passed all 4 tests covering masking, valid output, unsafe/invalid output rejection and FM outage fallback.
