@@ -51,10 +51,38 @@ Never commit keys. Send synthetic data only.
 
 ## Evidence
 
-- **Model gate failure:** `python src/gate.py --shuffle-labels` produced macro-F1 0.156 and the gate rejected the model.
-- **Approval blocking:** deployment of an unapproved SageMaker model version was rejected by the deployment workflow.
-- **Authenticated inference:** unauthenticated requests returned HTTP 403, while authenticated requests returned HTTP 200.
-- **PII masking:** CloudWatch logs show sensitive email data replaced with `[EMAIL]`.
-- **Foundation model failure:** simulated Gemini outage returned the classifier result while marking the summary as unavailable.
-- **Rollback:** a newer deployed model was replaced by the previous approved model version; the health endpoint confirmed the restored version.
-- **Safety tests:** `python3 tests/test_assistant.py` passed all 4 tests covering masking, valid output, unsafe/invalid output rejection and FM outage fallback.
+### 1. Model Gate Failure
+
+The negative gate test using shuffled labels produced a macro-F1 of 0.156. The model failed the release criteria and was not saved.
+
+![Model gate failure](evidence/01_gate_failure.png)
+
+### 2. Unapproved Model Deployment Blocked
+
+A model version that had not received SageMaker Model Registry approval was submitted for deployment. The deployment workflow rejected the unapproved model.
+
+![Unapproved deployment blocked](evidence/02_unapproved_deployment.png)
+
+### 3. Authenticated Inference
+
+Unauthenticated access to the Lambda endpoint returned HTTP 403 Forbidden. A valid authenticated request successfully returned the complaint classification with HTTP 200.
+
+![Authenticated inference](evidence/03_authenticated_inference.png)
+
+### 4. PII Masking
+
+Sensitive information is masked before the complaint is processed by the foundation model. CloudWatch evidence shows the email address replaced with `[EMAIL]` rather than the original value.
+
+![PII masking](evidence/04_pii_masking.png)
+
+### 5. Foundation Model Dependency Failure
+
+A simulated Gemini outage was tested. The classifier and routing continued to work while the foundation-model summary was reported as unavailable.
+
+![Gemini dependency failure](evidence/05_gemini_outage.png)
+
+### 6. Model Rollback
+
+A newer model deployment was followed by redeployment of the previous approved model version. The health endpoint confirmed the restored model version, and a known billing complaint was successfully processed after rollback.
+
+![Model rollback](evidence/06_rollback.png)
