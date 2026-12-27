@@ -27,14 +27,14 @@ Settings > Secrets and variables > Actions:
 3. Actions > Deploy approved model > Run workflow, paste the ARN.
 4. CloudShell: upload `scripts/call.sh`, then `bash call.sh`.
 
-## 5. Evidence for marks
+## 5. Evidence 
 - Approval blocking: deploy an ARN before approving it (the run fails).
 - Gate failure: on your laptop, `python src/gate.py --shuffle-labels`.
 - Dependency failure: deploy with `simulate_fm_outage` ticked, call, then deploy again unticked.
 - Rollback: run Train twice and approve both. Deploy the new ARN, then deploy the old ARN. Health shows the version.
 - Masking: CloudWatch > Log groups > /aws/lambda/complaint-assistant.
 
-## 6. Clean up (after the video)
+## 6. Clean up 
 
     aws cloudformation delete-stack --stack-name complaint-assistant-app
     for arn in $(aws sagemaker list-model-packages --model-package-group-name complaint-assistant --query 'ModelPackageSummaryList[].ModelPackageArn' --output text); do aws sagemaker delete-model-package --model-package-name "$arn"; done
