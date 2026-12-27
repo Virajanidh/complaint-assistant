@@ -5,7 +5,7 @@ AWS deployment: see SETUP.md.
 
 ```mermaid
 flowchart LR
-  G[GitHub Actions: test, train, gate] --> E[ECR image and S3 model]
+  G[GitHub Actions: test, train, gate] --> S[S3 model artifact]
   G --> R[SageMaker Model Registry: pending]
   R --> A[Manual approval]
   A --> D[Deploy workflow]
@@ -38,3 +38,5 @@ Never commit keys. Send synthetic data only.
 - The billing templates were widened after billing failed on the test set, so the score is optimistic.
 - 8 test cases per class is too few to predict real performance.
 - Masking is pattern-based and does not catch names or addresses.
+- If Gemini is unavailable, the classifier result is still returned and the summary is marked unavailable.
+- Gemini output is validated before it is returned to the user.
