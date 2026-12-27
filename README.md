@@ -29,10 +29,6 @@ Gemini (create a key in Google AI Studio):
     export GEMINI_API_KEY=your-key
     python src/assistant.py "I was charged twice, email me at a@b.com"
 
-Bedrock (needs AWS CLI credentials, or run in CloudShell):
-
-    FM_PROVIDER=bedrock python src/assistant.py "I was charged twice"
-
 Never commit keys. Send synthetic data only.
 
 ## Evaluation notes for the decision note
