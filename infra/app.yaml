@@ -1,0 +1,30 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Parameters:
+  ImageUri: {Type: String}
+  ModelVersion: {Type: String}
+  GeminiModel: {Type: String}
+  GeminiApiKey: {Type: String, NoEcho: true}
+Resources:
+  Function:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: complaint-assistant
+      PackageType: Image
+      Code: {ImageUri: !Ref ImageUri}
+      Role: !Sub 'arn:aws:iam::${AWS::AccountId}:role/complaint-assistant-lambda'
+      MemorySize: 1024
+      Timeout: 40
+      Environment:
+        Variables:
+          MODEL_VERSION: !Ref ModelVersion
+          FM_PROVIDER: gemini
+          GEMINI_MODEL: !Ref GeminiModel
+          GEMINI_API_KEY: !Ref GeminiApiKey
+  Url:
+    Type: AWS::Lambda::Url
+    Properties:
+      AuthType: AWS_IAM
+      TargetFunctionArn: !GetAtt Function.Arn
+Outputs:
+  FunctionUrl:
+    Value: !GetAtt Url.FunctionUrl
