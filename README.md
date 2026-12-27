@@ -61,7 +61,7 @@ The negative gate test using shuffled labels produced a macro-F1 of 0.156. The m
 
 A model version that had not received SageMaker Model Registry approval was submitted for deployment. The deployment workflow rejected the unapproved model.
 
-![Unapproved deployment blocked](evidence/02_unapproved_deployment.png)
+![Unapproved deployment blocked](evidence/02_unapproved_deployment1.png)
 
 ### 3. Authenticated Inference
 
