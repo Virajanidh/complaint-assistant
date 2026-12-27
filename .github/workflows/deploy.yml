@@ -1,0 +1,38 @@
+name: Deploy approved model
+on:
+  workflow_dispatch:
+    inputs:
+      model_package_arn:
+        description: ARN of an Approved model package
+        required: true
+      simulate_fm_outage:
+        description: Point at a model that does not exist, to show the fallback
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      ARN: ${{ inputs.model_package_arn }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_MODEL: ${{ inputs.simulate_fm_outage && 'not-a-real-model' || 'gemini-3.5-flash-lite' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ap-south-1
+      - name: Refuse anything that is not approved, then deploy
+        run: |
+          read -r status image version <<< "$(aws sagemaker describe-model-package --model-package-name "$ARN" \
+            --query '[ModelApprovalStatus,InferenceSpecification.Containers[0].Image,CustomerMetadataProperties.ReleaseVersion]' --output text)"
+          if [ "$status" != "Approved" ]; then echo "Blocked: status is $status"; exit 1; fi
+          aws cloudformation deploy --stack-name complaint-assistant-app --template-file infra/app.yaml \
+            --no-fail-on-empty-changeset --parameter-overrides "ImageUri=$image" "ModelVersion=$version" \
+            "GeminiApiKey=$GEMINI_API_KEY" "GeminiModel=$GEMINI_MODEL"
+          aws cloudformation describe-stacks --stack-name complaint-assistant-app \
+            --query 'Stacks[0].Outputs[0].OutputValue' --output text
+          echo "Deployed $version" >> "$GITHUB_STEP_SUMMARY"

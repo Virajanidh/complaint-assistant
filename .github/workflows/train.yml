@@ -1,0 +1,34 @@
+name: Train and register
+on: workflow_dispatch
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    env:
+      AWS_REGION: ap-south-1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt boto3
+      - run: python tests/test_assistant.py
+      - run: python scripts/make_data.py
+      - name: Quality gate
+        run: python src/gate.py
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ap-south-1
+      - name: Build image and register model
+        run: |
+          account=$(aws sts get-caller-identity --query Account --output text)
+          repo="$account.dkr.ecr.$AWS_REGION.amazonaws.com/complaint-assistant"
+          aws ecr get-login-password | docker login --username AWS --password-stdin "${repo%/*}"
+          docker build --platform linux/amd64 --provenance=false -t "$repo:v$GITHUB_RUN_NUMBER" .
+          docker push "$repo:v$GITHUB_RUN_NUMBER"
+          export IMAGE=$(docker inspect --format '{{index .RepoDigests 0}}' "$repo:v$GITHUB_RUN_NUMBER")
+          export BUCKET="complaint-assistant-$account-$AWS_REGION"
+          python scripts/register.py
