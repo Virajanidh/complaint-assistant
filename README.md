@@ -4,15 +4,23 @@
 AWS deployment: see SETUP.md.
 
 ```mermaid
-flowchart LR
-  G[GitHub Actions: test, train, gate] --> S[S3 model artifact]
-  G --> R[SageMaker Model Registry: pending]
-  R --> A[Manual approval]
-  A --> D[Deploy workflow]
-  D --> L[Lambda with IAM-authenticated URL]
-  U[Agent] -->|signed request| L
-  L --> C[Classifier]
-  L --> M[Mask personal data] --> F[Gemini] --> V[Validate output] --> U
+flowchart TD
+  G[GitHub Actions: test, train, gate] -->|passes| E[S3 model artifact and ECR image]
+  G -->|fails| X[Stop: nothing registered]
+  E --> R[SageMaker Model Registry: pending]
+  R -->|manual approval| D[Deploy workflow]
+  D --> L[AWS Lambda with IAM authentication]
+  U[Support agent] -->|signed request| L
+  L --> M[Mask sensitive data]
+  M --> C[Classifier: category and score]
+  C --> Q{Score at least 0.40?}
+  Q -->|yes| CQ[Category queue]
+  Q -->|no| MR[Manual review queue]
+  CQ --> F[Gemini summary and action]
+  MR --> F
+  F --> V{Valid and safe?}
+  V -->|yes| O[Response with queue and summary]
+  V -->|no, or Gemini unavailable after retry| B[Response with queue, summary unavailable]
 ```
 
 ## Run (Linux)
